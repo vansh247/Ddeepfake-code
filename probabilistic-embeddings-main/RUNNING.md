@@ -59,6 +59,24 @@ HiFi-GAN CPU/GPU benchmark with a saved YAML report:
 .\run.ps1 hifigan-benchmark --checkpoint <g_XXXXXX> --benchmark-output runs\hifigan-speed.yaml
 ```
 
+Prepare a dedicated Matcha-TTS environment:
+
+```powershell
+.\scripts\setup-matcha-env.ps1
+```
+
+Run Matcha-TTS and save CPU/GPU speed records for the same text:
+
+```powershell
+.\run.ps1 matcha-infer --matcha-text "Hello from Matcha" --matcha-output-folder runs\matcha
+```
+
+Run Matcha-TTS benchmark only and save a YAML report:
+
+```powershell
+.\run.ps1 matcha-benchmark --matcha-text "Hello from Matcha" --matcha-speed-log runs\matcha-benchmark.yaml
+```
+
 ## Notes
 
 - The helper script prefers `.venv311\Scripts\python.exe`, then `.venv38\Scripts\python.exe`, and finally `.venv\Scripts\python.exe`.
@@ -103,3 +121,20 @@ Use `hifigan-benchmark` to record:
 - GPU latency when CUDA is available
 - real-time factor
 - GPU peak memory
+
+## Matcha-TTS
+
+The repo now vendors Matcha-TTS under `src/probabilistic_embeddings/third_party/matcha_tts_upstream`.
+
+Because Matcha-TTS depends on a newer speech stack than the main classifier environment, it should run from a separate Python environment such as `.venv_matcha`.
+
+`matcha-infer`:
+
+- synthesizes speech from `--matcha-text` or `--matcha-file`
+- saves audio into `--matcha-output-folder`
+- writes a timestamped YAML report with CPU and GPU speed records by default
+
+`matcha-benchmark`:
+
+- runs temporary synthesis passes on requested devices
+- writes a YAML benchmark report without keeping benchmark audio files

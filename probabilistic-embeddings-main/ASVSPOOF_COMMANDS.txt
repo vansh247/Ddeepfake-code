@@ -62,6 +62,17 @@ Reconstruct a WAV file with HiFi-GAN:
 Benchmark HiFi-GAN on CPU and GPU and save the report:
 .\run.ps1 hifigan-benchmark --checkpoint "PATH_TO_HIFIGAN_CHECKPOINT" --benchmark-output "runs\hifigan-speed.yaml"
 
+MATCHA-TTS COMMANDS
+
+Create the separate Matcha environment:
+.\scripts\setup-matcha-env.ps1
+
+Synthesize with Matcha-TTS and save CPU/GPU speed logs after the run:
+.\run.ps1 matcha-infer --matcha-text "Hello from Matcha" --matcha-output-folder "runs\matcha"
+
+Benchmark Matcha-TTS only and save the YAML report:
+.\run.ps1 matcha-benchmark --matcha-text "Hello from Matcha" --matcha-speed-log "runs\matcha-benchmark.yaml"
+
 Subset 3000:
 .\run.ps1 train --config "configs\asvspoof-train.yaml" --train-root "runs" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset3000"
 

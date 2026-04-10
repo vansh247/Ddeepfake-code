@@ -5,7 +5,8 @@ def parse_arguments():
     parser = argparse.ArgumentParser("Train classification model")
     parser.add_argument("cmd", help="Command to run",
                         choices=["train", "test", "cval", "evaluate", "evaluate-cval", "hopt", "hopt-cval",
-                                 "trace-embedder", "hifigan-infer", "hifigan-benchmark"])
+                                 "trace-embedder", "hifigan-infer", "hifigan-benchmark",
+                                 "matcha-infer", "matcha-benchmark"])
     parser.add_argument("data", nargs="?", help="Path to dataset root")
     parser.add_argument("--logger", help="Logger to use. Default is tensorboard. "
                                          "To use wandb, type 'wandb:<project-name>:<experiment-name>[:<group-name>]'")
@@ -32,6 +33,23 @@ def parse_arguments():
     parser.add_argument("--steps", type=int, default=30, help="Measured iterations for hifigan-benchmark.")
     parser.add_argument("--mel-frames", type=int, default=64, help="Mel frames per sample for hifigan-benchmark.")
     parser.add_argument("--batch-size", type=int, default=1, help="Batch size for hifigan-benchmark.")
+    parser.add_argument("--matcha-python", help="Path to Python executable for the separate Matcha-TTS environment.")
+    parser.add_argument("--matcha-model", default="matcha_ljspeech", help="Matcha pretrained model name.")
+    parser.add_argument("--matcha-checkpoint", help="Path to Matcha checkpoint for custom synthesis.")
+    parser.add_argument("--matcha-vocoder", help="Matcha vocoder name, for example hifigan_T2_v1.")
+    parser.add_argument("--matcha-text", help="Text to synthesize with Matcha-TTS.")
+    parser.add_argument("--matcha-file", help="Text file to synthesize with Matcha-TTS.")
+    parser.add_argument("--matcha-speaker", type=int, help="Speaker id for multispeaker Matcha models.")
+    parser.add_argument("--matcha-temperature", type=float, default=0.667, help="Matcha sampling temperature.")
+    parser.add_argument("--matcha-speaking-rate", type=float, help="Matcha speaking rate.")
+    parser.add_argument("--matcha-steps", type=int, default=10, help="Matcha ODE steps.")
+    parser.add_argument("--matcha-denoiser-strength", type=float, default=0.00025, help="Matcha vocoder denoiser strength.")
+    parser.add_argument("--matcha-output-folder", default="runs/matcha", help="Output folder for Matcha synthesis.")
+    parser.add_argument("--matcha-batched", action="store_true", help="Enable batched Matcha synthesis.")
+    parser.add_argument("--matcha-batch-size", type=int, default=32, help="Batch size for batched Matcha synthesis.")
+    parser.add_argument("--matcha-speed-log", help="YAML path for Matcha speed records.")
+    parser.add_argument("--matcha-record-devices", nargs="+", choices=["cpu", "cuda"], default=["cpu", "cuda"],
+                        help="Devices to record for Matcha runs.")
     if hasattr(parser, "parse_intermixed_args"):
         return parser.parse_intermixed_args()
     return parser.parse_args()
@@ -43,6 +61,7 @@ if __name__ == "__main__":
     from .commands.cval import cval
     from .commands.evaluate import evaluate
     from .commands.hifigan import hifigan_benchmark, hifigan_infer
+    from .commands.matcha import matcha_benchmark, matcha_infer
     from .commands.trace import trace_embedder
 
     commands = {
@@ -55,6 +74,8 @@ if __name__ == "__main__":
         "hopt-cval": lambda args: __import__("probabilistic_embeddings.commands.hopt", fromlist=["hopt"]).hopt(args, run_cval=True),
         "trace-embedder": trace_embedder,
         "hifigan-infer": hifigan_infer,
-        "hifigan-benchmark": hifigan_benchmark
+        "hifigan-benchmark": hifigan_benchmark,
+        "matcha-infer": matcha_infer,
+        "matcha-benchmark": matcha_benchmark
     }
     commands[args.cmd](args)
