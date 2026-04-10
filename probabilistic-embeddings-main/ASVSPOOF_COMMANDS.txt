@@ -54,6 +54,14 @@ Subset 1000:
 Subset 1500:
 .\run.ps1 train --config "configs\asvspoof-train.yaml" --train-root "runs" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1500"
 
+HIFIGAN COMMANDS
+
+Reconstruct a WAV file with HiFi-GAN:
+.\run.ps1 hifigan-infer --checkpoint "PATH_TO_HIFIGAN_CHECKPOINT" --input-wav "PATH_TO_INPUT.wav" --output-file "runs\hifigan-output.wav"
+
+Benchmark HiFi-GAN on CPU and GPU and save the report:
+.\run.ps1 hifigan-benchmark --checkpoint "PATH_TO_HIFIGAN_CHECKPOINT" --benchmark-output "runs\hifigan-speed.yaml"
+
 Subset 3000:
 .\run.ps1 train --config "configs\asvspoof-train.yaml" --train-root "runs" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset3000"
 

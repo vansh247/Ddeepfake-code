@@ -47,6 +47,18 @@ Trace embedder:
 .\run.ps1 trace-embedder --config <config.yaml> --checkpoint <checkpoint.pth> --trace-output <traced.pth> <data-root>
 ```
 
+HiFi-GAN inference:
+
+```powershell
+.\run.ps1 hifigan-infer --checkpoint <g_XXXXXX> --input-wav <input.wav> --output-file <output.wav>
+```
+
+HiFi-GAN CPU/GPU benchmark with a saved YAML report:
+
+```powershell
+.\run.ps1 hifigan-benchmark --checkpoint <g_XXXXXX> --benchmark-output runs\hifigan-speed.yaml
+```
+
 ## Notes
 
 - The helper script prefers `.venv311\Scripts\python.exe`, then `.venv38\Scripts\python.exe`, and finally `.venv\Scripts\python.exe`.
@@ -75,3 +87,19 @@ It expects:
 
 - a `flac\` directory with audio files
 - an `ASVspoof...txt` protocol file in the dataset root
+
+## HiFi-GAN
+
+The repo now vendors the upstream HiFi-GAN implementation under `src/probabilistic_embeddings/third_party/hifi_gan_upstream`.
+
+Use `hifigan-infer` to synthesize audio from:
+
+- `--input-wav` for waveform-to-mel-to-waveform reconstruction
+- `--input-mel` for direct mel-to-waveform synthesis
+
+Use `hifigan-benchmark` to record:
+
+- CPU latency
+- GPU latency when CUDA is available
+- real-time factor
+- GPU peak memory
