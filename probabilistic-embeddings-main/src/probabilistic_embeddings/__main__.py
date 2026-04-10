@@ -6,7 +6,7 @@ def parse_arguments():
     parser.add_argument("cmd", help="Command to run",
                         choices=["train", "test", "cval", "evaluate", "evaluate-cval", "hopt", "hopt-cval",
                                  "trace-embedder", "hifigan-infer", "hifigan-benchmark",
-                                 "matcha-infer", "matcha-benchmark"])
+                                 "matcha-infer", "matcha-benchmark", "bigvgan-infer", "bigvgan-benchmark"])
     parser.add_argument("data", nargs="?", help="Path to dataset root")
     parser.add_argument("--logger", help="Logger to use. Default is tensorboard. "
                                          "To use wandb, type 'wandb:<project-name>:<experiment-name>[:<group-name>]'")
@@ -50,6 +50,12 @@ def parse_arguments():
     parser.add_argument("--matcha-speed-log", help="YAML path for Matcha speed records.")
     parser.add_argument("--matcha-record-devices", nargs="+", choices=["cpu", "cuda"], default=["cpu", "cuda"],
                         help="Devices to record for Matcha runs.")
+    parser.add_argument("--bigvgan-config", help="Path to BigVGAN config JSON. Defaults to vendored bigvgan_v2_24khz_100band_256x.json.")
+    parser.add_argument("--bigvgan-model", help="BigVGAN local directory or Hugging Face model id.")
+    parser.add_argument("--bigvgan-use-cuda-kernel", action="store_true", help="Enable BigVGAN fused CUDA kernel for CUDA inference.")
+    parser.add_argument("--bigvgan-speed-log", help="YAML path for BigVGAN speed records written after bigvgan-infer.")
+    parser.add_argument("--bigvgan-record-devices", nargs="+", choices=["cpu", "cuda"], default=["cpu", "cuda"],
+                        help="Devices to record for BigVGAN runs.")
     if hasattr(parser, "parse_intermixed_args"):
         return parser.parse_intermixed_args()
     return parser.parse_args()
@@ -60,6 +66,7 @@ if __name__ == "__main__":
     from .commands.basic import train, test
     from .commands.cval import cval
     from .commands.evaluate import evaluate
+    from .commands.bigvgan import bigvgan_benchmark, bigvgan_infer
     from .commands.hifigan import hifigan_benchmark, hifigan_infer
     from .commands.matcha import matcha_benchmark, matcha_infer
     from .commands.trace import trace_embedder
@@ -76,6 +83,8 @@ if __name__ == "__main__":
         "hifigan-infer": hifigan_infer,
         "hifigan-benchmark": hifigan_benchmark,
         "matcha-infer": matcha_infer,
-        "matcha-benchmark": matcha_benchmark
+        "matcha-benchmark": matcha_benchmark,
+        "bigvgan-infer": bigvgan_infer,
+        "bigvgan-benchmark": bigvgan_benchmark
     }
     commands[args.cmd](args)

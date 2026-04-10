@@ -77,6 +77,18 @@ Run Matcha-TTS benchmark only and save a YAML report:
 .\run.ps1 matcha-benchmark --matcha-text "Hello from Matcha" --matcha-speed-log runs\matcha-benchmark.yaml
 ```
 
+Run BigVGAN inference and automatically save CPU/GPU speed records for the same run:
+
+```powershell
+.\run.ps1 bigvgan-infer --checkpoint <bigvgan_generator.pt> --bigvgan-config <config.json> --input-wav <input.wav> --output-file runs\bigvgan-output.wav
+```
+
+Run BigVGAN benchmark only and save a YAML report:
+
+```powershell
+.\run.ps1 bigvgan-benchmark --checkpoint <bigvgan_generator.pt> --bigvgan-config <config.json> --benchmark-output runs\bigvgan-benchmark.yaml
+```
+
 ## Notes
 
 - The helper script prefers `.venv311\Scripts\python.exe`, then `.venv38\Scripts\python.exe`, and finally `.venv\Scripts\python.exe`.
@@ -138,3 +150,18 @@ Because Matcha-TTS depends on a newer speech stack than the main classifier envi
 
 - runs temporary synthesis passes on requested devices
 - writes a YAML benchmark report without keeping benchmark audio files
+
+## BigVGAN
+
+The repo now vendors BigVGAN under `src/probabilistic_embeddings/third_party/bigvgan_upstream`.
+
+`bigvgan-infer`:
+
+- synthesizes waveform output from `--input-wav` or `--input-mel`
+- supports `--checkpoint` plus `--bigvgan-config`, or `--bigvgan-model`
+- writes a timestamped YAML report with CPU and GPU speed records by default
+
+`bigvgan-benchmark`:
+
+- runs pure vocoder latency measurements on requested devices
+- writes a YAML benchmark report when `--benchmark-output` is provided

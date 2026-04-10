@@ -85,6 +85,20 @@ runs\matcha\utterance_001.png
 runs\matcha\utterance_001.npy
 runs\matcha\matcha-run-YYYYMMDD-HHMMSS.yaml
 
+BIGVGAN COMMANDS
+
+Reconstruct a WAV file with BigVGAN and automatically save CPU/GPU speed logs after the run:
+.\run.ps1 bigvgan-infer --checkpoint "PATH_TO_BIGVGAN_GENERATOR_PT" --bigvgan-config "PATH_TO_BIGVGAN_CONFIG_JSON" --input-wav "PATH_TO_INPUT.wav" --output-file "runs\bigvgan-output.wav"
+
+Synthesize from a saved mel tensor with BigVGAN:
+.\run.ps1 bigvgan-infer --checkpoint "PATH_TO_BIGVGAN_GENERATOR_PT" --bigvgan-config "PATH_TO_BIGVGAN_CONFIG_JSON" --input-mel "PATH_TO_INPUT_MEL.npy" --output-file "runs\bigvgan-from-mel.wav"
+
+Benchmark BigVGAN on CPU and GPU and save the report:
+.\run.ps1 bigvgan-benchmark --checkpoint "PATH_TO_BIGVGAN_GENERATOR_PT" --bigvgan-config "PATH_TO_BIGVGAN_CONFIG_JSON" --benchmark-output "runs\bigvgan-benchmark.yaml"
+
+Latest generated BigVGAN speed report:
+runs\bigvgan-run-YYYYMMDD-HHMMSS.yaml
+
 
 MONITOR TRAINING
 Watch live training logs:
