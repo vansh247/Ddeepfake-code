@@ -1,0 +1,77 @@
+# Running
+
+Run commands from the repository root:
+
+```text
+E:\RESEARCH\probabilistic-embeddings-main\probabilistic-embeddings-main
+```
+
+This repo was originally set up for a local Python 3.8 environment in `.venv38`.
+For newer NVIDIA GPUs, the helper script now prefers `.venv311`, then falls back to `.venv38` and `.venv`.
+
+## Quick commands
+
+Run the full test suite:
+
+```powershell
+.\run.ps1 tests -q
+```
+
+Run one test file:
+
+```powershell
+.\run.ps1 tests tests\criterion\test_criterion.py -q
+```
+
+Train:
+
+```powershell
+.\run.ps1 train --config <config.yaml> --train-root <train-root> <data-root>
+```
+
+Evaluate a checkpoint:
+
+```powershell
+.\run.ps1 test --config <config.yaml> --checkpoint <checkpoint.pth> <data-root>
+```
+
+Hyperparameter search:
+
+```powershell
+.\run.ps1 hopt --config <config.yaml> --train-root <train-root> <data-root>
+```
+
+Trace embedder:
+
+```powershell
+.\run.ps1 trace-embedder --config <config.yaml> --checkpoint <checkpoint.pth> --trace-output <traced.pth> <data-root>
+```
+
+## Notes
+
+- The helper script prefers `.venv311\Scripts\python.exe`, then `.venv38\Scripts\python.exe`, and finally `.venv\Scripts\python.exe`.
+- The helper script sets `PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python` to keep legacy Catalyst and tensorboardX dependencies working on modern Python.
+- The helper script injects `src` into `PYTHONPATH`, so `pytest` and `python -m probabilistic_embeddings ...` work without an editable install.
+- `faiss` falls back to the built-in `torch` or `numpy` KNN backends if the native Windows backend is unavailable.
+- Warnings from old dependencies may still appear, but the repo test suite passes in this setup.
+
+## ASVspoof
+
+The repo now includes an `ASVSpoofDataset` that converts `.flac` clips into spectrogram RGB images on load.
+
+The dataset name for the evaluation folder you shared is:
+
+```text
+asvspoof2021-df-eval
+```
+
+Example root:
+
+```text
+E:\RESEARCH\ASVspoof2021_DF_eval_part00\ASVspoof2021_DF_eval
+```
+
+It expects:
+
+- a `flac\` directory with audio files
+- an `ASVspoof...txt` protocol file in the dataset root

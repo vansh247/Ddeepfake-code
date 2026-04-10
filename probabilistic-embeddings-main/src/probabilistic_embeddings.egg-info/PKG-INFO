@@ -1,0 +1,25 @@
+Metadata-Version: 2.1
+Name: probabilistic_embeddings
+Version: 0.1.0
+Home-page: https://github.com/tinkoff-ai/probabilistic-embeddings
+Author: Ivan Karpukhin and Stanislav Dereka
+Author-email: karpuhini@yandex.ru
+License-File: LICENCE.md
+Requires-Dist: catalyst==21.9
+Requires-Dist: faiss-cpu==1.7.0
+Requires-Dist: jpeg4py==0.1.4
+Requires-Dist: mxnet==1.8.0.post0
+Requires-Dist: numpy==1.19.5
+Requires-Dist: optuna==2.10.0
+Requires-Dist: pretrainedmodels==0.7.4
+Requires-Dist: scikit-image==0.17.2
+Requires-Dist: scikit-learn==0.24.2
+Requires-Dist: scipy==1.5.4
+Requires-Dist: torch==1.10.1
+Requires-Dist: torchvision==0.11.2
+Requires-Dist: Pillow==8.3.1
+Requires-Dist: PyYAML==5.4.1
+Requires-Dist: gitpython
+Requires-Dist: wandb
+
+Experiments with MDN for metric learning.

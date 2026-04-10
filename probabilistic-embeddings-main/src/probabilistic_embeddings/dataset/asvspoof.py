@@ -1,0 +1,154 @@
+import os
+from collections import OrderedDict
+from glob import glob
+
+import numpy as np
+import scipy.signal
+import soundfile as sf
+import torch
+from PIL import Image
+
+from .common import Dataset
+
+
+class ASVSpoofDataset(Dataset):
+    """ASVspoof dataset adapter.
+
+    The dataset is exposed through the existing image pipeline by converting
+    each waveform into a log-spectrogram RGB image on access.
+
+    If the protocol file does not contain spoof/bonafide labels, each sample
+    receives a unique label so the dataset can still be iterated for inference.
+    """
+
+    LABEL_MAP = {
+        "bonafide": 0,
+        "spoof": 1
+    }
+
+    @staticmethod
+    def get_default_config(sample_rate=16000, n_fft=512, hop_length=160, win_length=400,
+                           representation="spectrogram", target_num_samples=64000):
+        return OrderedDict([
+            ("sample_rate", sample_rate),
+            ("n_fft", n_fft),
+            ("hop_length", hop_length),
+            ("win_length", win_length),
+            ("representation", representation),
+            ("target_num_samples", target_num_samples)
+        ])
+
+    def __init__(self, root, *, protocol=None, config=None):
+        super().__init__()
+        self._root = root
+        self._config = self.get_default_config()
+        if config is not None:
+            self._config.update(config)
+        self._flac_root = os.path.join(root, "flac")
+        if not os.path.isdir(self._flac_root):
+            raise FileNotFoundError("Can't find flac directory in {}.".format(root))
+
+        self._protocol = protocol or self._find_protocol(root)
+        self._items = self._read_protocol(self._protocol)
+        self._labels = np.asarray([label for _, label in self._items], dtype=np.int64)
+
+    @property
+    def classification(self):
+        return True
+
+    @property
+    def openset(self):
+        return True
+
+    @property
+    def labels(self):
+        return self._labels
+
+    @property
+    def sample_format(self):
+        if self._config["representation"] == "waveform":
+            return "waveform"
+        return "image"
+
+    def __getitem__(self, index):
+        path, label = self._items[index]
+        waveform, sample_rate = sf.read(path, dtype="float32")
+        if waveform.ndim > 1:
+            waveform = waveform.mean(axis=1)
+        waveform = self._prepare_waveform(waveform, sample_rate)
+        if self._config["representation"] == "waveform":
+            return torch.from_numpy(waveform.astype(np.float32)), int(label)
+        image = self._waveform_to_image(waveform, self._config["sample_rate"])
+        return image, int(label)
+
+    def _find_protocol(self, root):
+        candidates = sorted(glob(os.path.join(root, "*.txt")))
+        protocol_candidates = [path for path in candidates if "ASVspoof" in os.path.basename(path)]
+        if not protocol_candidates:
+            raise FileNotFoundError("Can't find ASVspoof protocol file in {}.".format(root))
+        return protocol_candidates[0]
+
+    def _read_protocol(self, protocol):
+        entries = []
+        with open(protocol) as fp:
+            for line in fp:
+                line = line.strip()
+                if not line:
+                    continue
+                tokens = line.split()
+                utterance_id = self._find_utterance_id(tokens)
+                label = self._find_label(tokens)
+                entries.append((os.path.join(self._flac_root, utterance_id + ".flac"), label))
+
+        if not entries:
+            raise RuntimeError("Protocol {} is empty.".format(protocol))
+
+        if any(label is None for _, label in entries):
+            entries = [(path, i) for i, (path, _) in enumerate(entries)]
+        return entries
+
+    def _find_utterance_id(self, tokens):
+        for token in tokens:
+            if os.path.isfile(os.path.join(self._flac_root, token + ".flac")):
+                return token
+        raise FileNotFoundError("Can't match protocol line to a FLAC file: {}.".format(" ".join(tokens)))
+
+    def _find_label(self, tokens):
+        for token in tokens:
+            token = token.lower()
+            if token in self.LABEL_MAP:
+                return self.LABEL_MAP[token]
+        return None
+
+    def _prepare_waveform(self, waveform, sample_rate):
+        if sample_rate != self._config["sample_rate"]:
+            waveform = scipy.signal.resample_poly(waveform, self._config["sample_rate"], sample_rate).astype(np.float32)
+        target_num_samples = self._config["target_num_samples"]
+        if target_num_samples is not None:
+            if len(waveform) > target_num_samples:
+                waveform = waveform[:target_num_samples]
+            elif len(waveform) < target_num_samples:
+                waveform = np.pad(waveform, (0, target_num_samples - len(waveform)))
+        return waveform
+
+    def _waveform_to_image(self, waveform, sample_rate):
+        win_length = min(self._config["win_length"], len(waveform))
+        if win_length <= 0:
+            raise ValueError("Empty waveform encountered.")
+        noverlap = min(max(win_length - self._config["hop_length"], 0), max(win_length - 1, 0))
+        _, _, spectrogram = scipy.signal.spectrogram(
+            waveform,
+            fs=sample_rate,
+            window="hann",
+            nperseg=win_length,
+            noverlap=noverlap,
+            nfft=max(self._config["n_fft"], win_length),
+            mode="magnitude"
+        )
+        spectrogram = np.log1p(spectrogram)
+        spectrogram -= spectrogram.min()
+        max_value = spectrogram.max()
+        if max_value > 0:
+            spectrogram /= max_value
+        image = (spectrogram * 255).astype(np.uint8)
+        return Image.fromarray(image).convert("RGB")

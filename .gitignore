@@ -1,0 +1,11 @@
+.pytest_cache/
+.venv/
+.vscode/
+__pycache__/
+*.py[cod]
+
+probabilistic-embeddings-main/.pytest_cache/
+probabilistic-embeddings-main/.venv311/
+probabilistic-embeddings-main/.venv38/
+probabilistic-embeddings-main/runs/
+probabilistic-embeddings-main/tmp_wheels/

@@ -1,0 +1,98 @@
+ASVSPOOF PROJECT COMMANDS
+=========================
+
+PROJECT ROOT
+cd E:\RESEARCH\probabilistic-embeddings-main\probabilistic-embeddings-main
+
+
+TESTS
+Single test file:
+.\run.ps1 tests tests\criterion\test_criterion.py -q
+
+Full test suite:
+.\run.ps1 tests -q
+
+
+DATASET SETUP
+Copy the ASVSpoof 2019 train protocol into the train dataset folder:
+Copy-Item "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_cm_protocols\ASVspoof2019.LA.cm.train.trn.txt" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train\"
+
+Check the dataset folder contents:
+Get-ChildItem "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train"
+
+
+CREATE SUBSETS
+Template:
+.\scripts\data\make-asvspoof-subset.ps1 -SourceRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train" -ProtocolPath "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_cm_protocols\ASVspoof2019.LA.cm.train.trn.txt" -DestinationRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset_COUNT" -Count COUNT -Seed 42
+
+500 samples:
+.\scripts\data\make-asvspoof-subset.ps1 -SourceRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train" -ProtocolPath "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_cm_protocols\ASVspoof2019.LA.cm.train.trn.txt" -DestinationRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset500" -Count 500 -Seed 42
+
+1000 samples:
+.\scripts\data\make-asvspoof-subset.ps1 -SourceRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train" -ProtocolPath "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_cm_protocols\ASVspoof2019.LA.cm.train.trn.txt" -DestinationRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000" -Count 1000 -Seed 42
+
+1500 samples:
+.\scripts\data\make-asvspoof-subset.ps1 -SourceRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train" -ProtocolPath "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_cm_protocols\ASVspoof2019.LA.cm.train.trn.txt" -DestinationRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1500" -Count 1500 -Seed 42
+
+3000 samples:
+.\scripts\data\make-asvspoof-subset.ps1 -SourceRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train" -ProtocolPath "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_cm_protocols\ASVspoof2019.LA.cm.train.trn.txt" -DestinationRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset3000" -Count 3000 -Seed 42
+
+
+TRAINING
+Use GPU 0:
+$env:CUDA_VISIBLE_DEVICES="0"
+
+Full train dataset:
+.\run.ps1 train --config "configs\asvspoof-train.yaml" --train-root "runs" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train"
+
+Subset 500:
+.\run.ps1 train --config "configs\asvspoof-train.yaml" --train-root "runs" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset500"
+
+Subset 1000:
+.\run.ps1 train --config "configs\asvspoof-train.yaml" --train-root "runs" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000"
+
+Subset 1500:
+.\run.ps1 train --config "configs\asvspoof-train.yaml" --train-root "runs" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1500"
+
+Subset 3000:
+.\run.ps1 train --config "configs\asvspoof-train.yaml" --train-root "runs" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset3000"
+
+
+MONITOR TRAINING
+Watch live training logs:
+Keep the PowerShell window open where the training command is running.
+
+Check run output:
+Get-ChildItem .\runs
+Get-ChildItem .\runs -Recurse
+Get-ChildItem .\runs -Recurse -Filter *.pth
+Get-ChildItem .\runs -Recurse -Filter *.csv
+
+OPTIONAL TENSORBOARD
+Activate environment:
+.\.venv311\Scripts\Activate.ps1
+
+Install:
+pip install tensorboard
+
+Install without activation:
+.\.venv311\Scripts\python -m pip install tensorboard
+
+
+STOP TRAINING
+If training is running in the current PowerShell window:
+Ctrl + C
+
+Find Python processes:
+Get-Process python*
+
+Stop all Python processes:
+Stop-Process -Name python
+
+Stop one specific Python process:
+Get-Process python* | Select-Object Id,ProcessName,Path
+Stop-Process -Id PID
+
+
+CONFIG FILE
+configs\asvspoof-train.yaml
