@@ -46,4 +46,5 @@ $envPython = Join-Path $envRoot "Scripts\python.exe"
 & $envPython -m pip install -e $upstreamRoot
 
 Write-Host "Matcha environment created at $envRoot"
-Write-Host "Use with: `.\run.ps1 matcha-infer --matcha-python `"$envPython`" --matcha-text `"Hello world`"`"
+$usage = '.\run.ps1 matcha-infer --matcha-python "{0}" --matcha-text "Hello world"' -f $envPython
+Write-Host "Use with: $usage"
