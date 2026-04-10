@@ -1,7 +1,10 @@
 import numpy as np
 import torch
 
-from matcha.utils.monotonic_align.core import maximum_path_c
+try:
+    from matcha.utils.monotonic_align.core import maximum_path_c
+except ImportError:  # pragma: no cover - synthesis can still run without this compiled extension.
+    maximum_path_c = None
 
 
 def maximum_path(value, mask):
@@ -9,6 +12,11 @@ def maximum_path(value, mask):
     value: [b, t_x, t_y]
     mask: [b, t_x, t_y]
     """
+    if maximum_path_c is None:
+        raise ImportError(
+            "matcha.utils.monotonic_align.core is unavailable. "
+            "The compiled extension is required for training/alignment but not for basic synthesis."
+        )
     value = value * mask
     device = value.device
     dtype = value.dtype

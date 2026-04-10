@@ -59,6 +59,18 @@ def _normalize_devices(devices):
     return deduped
 
 
+def _resolve_espeak_library():
+    candidates = [
+        Path(os.environ["PHONEMIZER_ESPEAK_LIBRARY"]) if "PHONEMIZER_ESPEAK_LIBRARY" in os.environ else None,
+        Path(r"C:\Program Files\eSpeak NG\libespeak-ng.dll"),
+        Path(r"C:\Program Files (x86)\eSpeak NG\libespeak-ng.dll"),
+    ]
+    for candidate in candidates:
+        if candidate and candidate.exists():
+            return candidate
+    return None
+
+
 def _build_matcha_command(args, *, output_folder, device):
     command = [
         str(resolve_matcha_python(args.matcha_python)),
@@ -97,6 +109,7 @@ def _build_matcha_command(args, *, output_folder, device):
 
 
 def _parse_matcha_output(stdout):
+    stdout = stdout or ""
     patterns = {
         "average_matcha_rtf": r"Average Matcha-TTS RTF:\s*([0-9.]+)",
         "average_matcha_vocoder_rtf": r"Average Matcha-TTS \+ VOCODER RTF:\s*([0-9.]+)",
@@ -111,12 +124,17 @@ def _parse_matcha_output(stdout):
 
 
 def run_matcha_once(args, *, device, output_folder=None):
-    actual_output_folder = Path(output_folder) if output_folder is not None else Path(args.matcha_output_folder)
+    actual_output_folder = (Path(output_folder) if output_folder is not None else Path(args.matcha_output_folder)).resolve()
     actual_output_folder.mkdir(parents=True, exist_ok=True)
     command = _build_matcha_command(args, output_folder=actual_output_folder, device=device)
 
     env = os.environ.copy()
     env["PYTHONPATH"] = str(UPSTREAM_DIR) if not env.get("PYTHONPATH") else str(UPSTREAM_DIR) + os.pathsep + env["PYTHONPATH"]
+    env["PYTHONIOENCODING"] = "utf-8"
+    espeak_library = _resolve_espeak_library()
+    if espeak_library is not None:
+        env["PHONEMIZER_ESPEAK_LIBRARY"] = str(espeak_library)
+        env["PATH"] = str(espeak_library.parent) + os.pathsep + env.get("PATH", "")
 
     started_at = datetime.now().isoformat(timespec="seconds")
     start = time.perf_counter()
@@ -126,6 +144,8 @@ def run_matcha_once(args, *, device, output_folder=None):
         env=env,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
     )
     elapsed = time.perf_counter() - start
 
