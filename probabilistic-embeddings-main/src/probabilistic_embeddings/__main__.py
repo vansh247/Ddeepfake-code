@@ -32,6 +32,8 @@ def parse_arguments():
     parser.add_argument("--steps", type=int, default=30, help="Measured iterations for hifigan-benchmark.")
     parser.add_argument("--mel-frames", type=int, default=64, help="Mel frames per sample for hifigan-benchmark.")
     parser.add_argument("--batch-size", type=int, default=1, help="Batch size for hifigan-benchmark.")
+    if hasattr(parser, "parse_intermixed_args"):
+        return parser.parse_intermixed_args()
     return parser.parse_args()
 
 
