@@ -54,6 +54,9 @@ Subset 1000:
 Subset 1500:
 .\run.ps1 train --config "configs\asvspoof-train.yaml" --train-root "runs" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1500"
 
+Subset 3000:
+.\run.ps1 train --config "configs\asvspoof-train.yaml" --train-root "runs" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset3000"
+
 HIFIGAN COMMANDS
 
 Reconstruct a WAV file with HiFi-GAN:
@@ -67,14 +70,20 @@ MATCHA-TTS COMMANDS
 Create the separate Matcha environment:
 .\scripts\setup-matcha-env.ps1
 
-Synthesize with Matcha-TTS and save CPU/GPU speed logs after the run:
+Synthesize with Matcha-TTS and automatically save CPU/GPU speed logs after the run:
 .\run.ps1 matcha-infer --matcha-text "Hello from Matcha" --matcha-output-folder "runs\matcha"
+
+Synthesize with a custom text:
+.\run.ps1 matcha-infer --matcha-text "This is a longer custom sentence for testing." --matcha-output-folder "runs\matcha"
 
 Benchmark Matcha-TTS only and save the YAML report:
 .\run.ps1 matcha-benchmark --matcha-text "Hello from Matcha" --matcha-speed-log "runs\matcha-benchmark.yaml"
 
-Subset 3000:
-.\run.ps1 train --config "configs\asvspoof-train.yaml" --train-root "runs" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset3000"
+Latest generated Matcha outputs:
+runs\matcha\utterance_001.wav
+runs\matcha\utterance_001.png
+runs\matcha\utterance_001.npy
+runs\matcha\matcha-run-YYYYMMDD-HHMMSS.yaml
 
 
 MONITOR TRAINING
