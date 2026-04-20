@@ -1,128 +1,52 @@
-ASVSPOOF PROJECT COMMANDS
-=========================
+ASVSPOOF 1000-SAMPLE TRAINING COMMANDS
+======================================
 
 PROJECT ROOT
 cd E:\RESEARCH\probabilistic-embeddings-main\probabilistic-embeddings-main
 
 
-TESTS
-Single test file:
-.\run.ps1 tests tests\criterion\test_criterion.py -q
-
-Full test suite:
-.\run.ps1 tests -q
-
-
-DATASET SETUP
-Copy the ASVSpoof 2019 train protocol into the train dataset folder:
-Copy-Item "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_cm_protocols\ASVspoof2019.LA.cm.train.trn.txt" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train\"
-
-Check the dataset folder contents:
-Get-ChildItem "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train"
-
-
-CREATE SUBSETS
-Template:
-.\scripts\data\make-asvspoof-subset.ps1 -SourceRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train" -ProtocolPath "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_cm_protocols\ASVspoof2019.LA.cm.train.trn.txt" -DestinationRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset_COUNT" -Count COUNT -Seed 42
-
-500 samples:
-.\scripts\data\make-asvspoof-subset.ps1 -SourceRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train" -ProtocolPath "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_cm_protocols\ASVspoof2019.LA.cm.train.trn.txt" -DestinationRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset500" -Count 500 -Seed 42
-
-1000 samples:
-.\scripts\data\make-asvspoof-subset.ps1 -SourceRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train" -ProtocolPath "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_cm_protocols\ASVspoof2019.LA.cm.train.trn.txt" -DestinationRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000" -Count 1000 -Seed 42
-
-1500 samples:
-.\scripts\data\make-asvspoof-subset.ps1 -SourceRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train" -ProtocolPath "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_cm_protocols\ASVspoof2019.LA.cm.train.trn.txt" -DestinationRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1500" -Count 1500 -Seed 42
-
-3000 samples:
-.\scripts\data\make-asvspoof-subset.ps1 -SourceRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train" -ProtocolPath "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_cm_protocols\ASVspoof2019.LA.cm.train.trn.txt" -DestinationRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset3000" -Count 3000 -Seed 42
-
-
-TRAINING
-Use GPU 0:
+USE GPU 0
 $env:CUDA_VISIBLE_DEVICES="0"
 
-Full train dataset:
-.\run.ps1 train --config "configs\asvspoof-train.yaml" --train-root "runs" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train"
 
-Subset 500:
-.\run.ps1 train --config "configs\asvspoof-train.yaml" --train-root "runs" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset500"
+CREATE 1000-SAMPLE SUBSET
+.\scripts\data\make-asvspoof-subset.ps1 -SourceRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train" -ProtocolPath "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_cm_protocols\ASVspoof2019.LA.cm.train.trn.txt" -DestinationRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000" -Count 1000 -Seed 42
 
-Subset 1000:
+
+PREPROCESS 1000-SAMPLE SUBSET
+.\run.ps1 preprocess-asvspoof --protocol "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000\ASVspoof2019.LA.cm.train.trn.txt" --preprocess-output "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000_preprocessed" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000"
+
+
+PREPROCESS AGAIN AND OVERWRITE EXISTING FILES
+.\run.ps1 preprocess-asvspoof --protocol "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000\ASVspoof2019.LA.cm.train.trn.txt" --preprocess-output "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000_preprocessed" --preprocess-overwrite "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000"
+
+
+TRAIN ON PREPROCESSED 1000-SAMPLE SUBSET
+.\run.ps1 train --config "configs\asvspoof-train.yaml" --train-root "runs" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000_preprocessed"
+
+
+TRAIN ON RAW 1000-SAMPLE SUBSET
 .\run.ps1 train --config "configs\asvspoof-train.yaml" --train-root "runs" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000"
 
-Subset 1500:
-.\run.ps1 train --config "configs\asvspoof-train.yaml" --train-root "runs" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1500"
 
-Subset 3000:
-.\run.ps1 train --config "configs\asvspoof-train.yaml" --train-root "runs" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset3000"
+ATTACK / EVALUATE TRAINED MODEL ON 1000-SAMPLE SUBSET
+Set checkpoint path:
+$checkpoint="runs\checkpoints\last.pth"
 
-HIFIGAN COMMANDS
+Attack/evaluate on the preprocessed 1000-sample subset:
+.\run.ps1 test --config "configs\asvspoof-train.yaml" --checkpoint $checkpoint "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000_preprocessed"
 
-Reconstruct a WAV file with HiFi-GAN:
-.\run.ps1 hifigan-infer --checkpoint "PATH_TO_HIFIGAN_CHECKPOINT" --input-wav "PATH_TO_INPUT.wav" --output-file "runs\hifigan-output.wav"
-
-Benchmark HiFi-GAN on CPU and GPU and save the report:
-.\run.ps1 hifigan-benchmark --checkpoint "PATH_TO_HIFIGAN_CHECKPOINT" --benchmark-output "runs\hifigan-speed.yaml"
-
-MATCHA-TTS COMMANDS
-
-Create the separate Matcha environment:
-.\scripts\setup-matcha-env.ps1
-
-Synthesize with Matcha-TTS and automatically save CPU/GPU speed logs after the run:
-.\run.ps1 matcha-infer --matcha-text "Hello from Matcha" --matcha-output-folder "runs\matcha"
-
-Synthesize with a custom text:
-.\run.ps1 matcha-infer --matcha-text "This is a longer custom sentence for testing." --matcha-output-folder "runs\matcha"
-
-Benchmark Matcha-TTS only and save the YAML report:
-.\run.ps1 matcha-benchmark --matcha-text "Hello from Matcha" --matcha-speed-log "runs\matcha-benchmark.yaml"
-
-Latest generated Matcha outputs:
-runs\matcha\utterance_001.wav
-runs\matcha\utterance_001.png
-runs\matcha\utterance_001.npy
-runs\matcha\matcha-run-YYYYMMDD-HHMMSS.yaml
-
-BIGVGAN COMMANDS
-
-Reconstruct a WAV file with BigVGAN and automatically save CPU/GPU speed logs after the run:
-.\run.ps1 bigvgan-infer --checkpoint "PATH_TO_BIGVGAN_GENERATOR_PT" --bigvgan-config "PATH_TO_BIGVGAN_CONFIG_JSON" --input-wav "PATH_TO_INPUT.wav" --output-file "runs\bigvgan-output.wav"
-
-Synthesize from a saved mel tensor with BigVGAN:
-.\run.ps1 bigvgan-infer --checkpoint "PATH_TO_BIGVGAN_GENERATOR_PT" --bigvgan-config "PATH_TO_BIGVGAN_CONFIG_JSON" --input-mel "PATH_TO_INPUT_MEL.npy" --output-file "runs\bigvgan-from-mel.wav"
-
-Benchmark BigVGAN on CPU and GPU and save the report:
-.\run.ps1 bigvgan-benchmark --checkpoint "PATH_TO_BIGVGAN_GENERATOR_PT" --bigvgan-config "PATH_TO_BIGVGAN_CONFIG_JSON" --benchmark-output "runs\bigvgan-benchmark.yaml"
-
-Latest generated BigVGAN speed report:
-runs\bigvgan-run-YYYYMMDD-HHMMSS.yaml
+Attack/evaluate on the raw 1000-sample subset:
+.\run.ps1 test --config "configs\asvspoof-train.yaml" --checkpoint $checkpoint "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000"
 
 
-MONITOR TRAINING
-Watch live training logs:
-Keep the PowerShell window open where the training command is running.
-
-Check run output:
+CHECK OUTPUTS
 Get-ChildItem .\runs
-Get-ChildItem .\runs -Recurse
 Get-ChildItem .\runs -Recurse -Filter *.pth
-Get-ChildItem .\runs -Recurse -Filter *.csv
-
-OPTIONAL TENSORBOARD
-Activate environment:
-.\.venv311\Scripts\Activate.ps1
-
-Install:
-pip install tensorboard
-
-Install without activation:
-.\.venv311\Scripts\python -m pip install tensorboard
+Get-ChildItem .\runs -Recurse -Filter *.yaml
 
 
 STOP TRAINING
-If training is running in the current PowerShell window:
 Ctrl + C
 
 Find Python processes:
@@ -130,10 +54,6 @@ Get-Process python*
 
 Stop all Python processes:
 Stop-Process -Name python
-
-Stop one specific Python process:
-Get-Process python* | Select-Object Id,ProcessName,Path
-Stop-Process -Id PID
 
 
 CONFIG FILE

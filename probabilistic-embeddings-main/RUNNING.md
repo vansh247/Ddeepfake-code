@@ -29,6 +29,12 @@ Train:
 .\run.ps1 train --config <config.yaml> --train-root <train-root> <data-root>
 ```
 
+Preprocess ASVspoof FLAC files into cached spectrogram PNG files:
+
+```powershell
+.\run.ps1 preprocess-asvspoof --protocol <protocol.txt> --preprocess-output <output-root> <data-root>
+```
+
 Evaluate a checkpoint:
 
 ```powershell
@@ -77,6 +83,24 @@ Run Matcha-TTS benchmark only and save a YAML report:
 .\run.ps1 matcha-benchmark --matcha-text "Hello from Matcha" --matcha-speed-log runs\matcha-benchmark.yaml
 ```
 
+Prepare a dedicated VITS/Coqui-TTS environment:
+
+```powershell
+.\scripts\setup-vits-env.ps1
+```
+
+Run VITS and save CPU/GPU speed records for the same text:
+
+```powershell
+.\run.ps1 vits-infer --vits-text "Hello from VITS" --vits-output-file runs\vits\utterance_001.wav
+```
+
+Run VITS benchmark only and save a YAML report:
+
+```powershell
+.\run.ps1 vits-benchmark --vits-text "Hello from VITS" --vits-speed-log runs\vits-benchmark.yaml
+```
+
 Run BigVGAN inference and automatically save CPU/GPU speed records for the same run:
 
 ```powershell
@@ -118,6 +142,20 @@ It expects:
 - a `flac\` directory with audio files
 - an `ASVspoof...txt` protocol file in the dataset root
 
+For faster repeat training, preprocess the FLAC files once:
+
+```powershell
+.\run.ps1 preprocess-asvspoof --protocol E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_cm_protocols\ASVspoof2019.LA.cm.train.trn.txt --preprocess-output E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_preprocessed E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train
+```
+
+The preprocessed root contains:
+
+- `spectrogram\*.png`
+- a copied ASVspoof protocol file
+- `preprocess-manifest.json`
+
+You can pass the preprocessed root to the normal training command.
+
 ## HiFi-GAN
 
 The repo now vendors the upstream HiFi-GAN implementation under `src/probabilistic_embeddings/third_party/hifi_gan_upstream`.
@@ -147,6 +185,24 @@ Because Matcha-TTS depends on a newer speech stack than the main classifier envi
 - writes a timestamped YAML report with CPU and GPU speed records by default
 
 `matcha-benchmark`:
+
+- runs temporary synthesis passes on requested devices
+- writes a YAML benchmark report without keeping benchmark audio files
+
+## VITS
+
+The repo can run VITS through a separate Coqui-TTS environment, so it stays isolated from the main classifier dependencies.
+
+Use `scripts\setup-vits-env.ps1` to create `.venv_vits` and install Coqui-TTS.
+
+`vits-infer`:
+
+- synthesizes speech from `--vits-text` or `--vits-file`
+- defaults to `tts_models/en/ljspeech/vits`
+- saves audio to `--vits-output-file`
+- writes a timestamped YAML report with CPU and GPU speed records by default
+
+`vits-benchmark`:
 
 - runs temporary synthesis passes on requested devices
 - writes a YAML benchmark report without keeping benchmark audio files

@@ -45,8 +45,15 @@ class ASVSpoofDataset(Dataset):
         if config is not None:
             self._config.update(config)
         self._flac_root = os.path.join(root, "flac")
-        if not os.path.isdir(self._flac_root):
-            raise FileNotFoundError("Can't find flac directory in {}.".format(root))
+        self._spectrogram_root = os.path.join(root, "spectrogram")
+        if os.path.isdir(self._flac_root):
+            self._data_root = self._flac_root
+            self._data_extension = ".flac"
+        elif os.path.isdir(self._spectrogram_root):
+            self._data_root = self._spectrogram_root
+            self._data_extension = ".png"
+        else:
+            raise FileNotFoundError("Can't find flac or spectrogram directory in {}.".format(root))
 
         self._protocol = protocol or self._find_protocol(root)
         self._items = self._read_protocol(self._protocol)
@@ -72,6 +79,8 @@ class ASVSpoofDataset(Dataset):
 
     def __getitem__(self, index):
         path, label = self._items[index]
+        if path.lower().endswith((".png", ".jpg", ".jpeg")):
+            return Image.open(path).convert("RGB"), int(label)
         waveform, sample_rate = sf.read(path, dtype="float32")
         if waveform.ndim > 1:
             waveform = waveform.mean(axis=1)
@@ -98,7 +107,7 @@ class ASVSpoofDataset(Dataset):
                 tokens = line.split()
                 utterance_id = self._find_utterance_id(tokens)
                 label = self._find_label(tokens)
-                entries.append((os.path.join(self._flac_root, utterance_id + ".flac"), label))
+                entries.append((os.path.join(self._data_root, utterance_id + self._data_extension), label))
 
         if not entries:
             raise RuntimeError("Protocol {} is empty.".format(protocol))
@@ -109,9 +118,9 @@ class ASVSpoofDataset(Dataset):
 
     def _find_utterance_id(self, tokens):
         for token in tokens:
-            if os.path.isfile(os.path.join(self._flac_root, token + ".flac")):
+            if os.path.isfile(os.path.join(self._data_root, token + self._data_extension)):
                 return token
-        raise FileNotFoundError("Can't match protocol line to a FLAC file: {}.".format(" ".join(tokens)))
+        raise FileNotFoundError("Can't match protocol line to a data file: {}.".format(" ".join(tokens)))
 
     def _find_label(self, tokens):
         for token in tokens:

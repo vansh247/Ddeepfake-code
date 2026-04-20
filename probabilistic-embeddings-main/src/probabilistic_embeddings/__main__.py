@@ -6,7 +6,8 @@ def parse_arguments():
     parser.add_argument("cmd", help="Command to run",
                         choices=["train", "test", "cval", "evaluate", "evaluate-cval", "hopt", "hopt-cval",
                                  "trace-embedder", "hifigan-infer", "hifigan-benchmark",
-                                 "matcha-infer", "matcha-benchmark", "bigvgan-infer", "bigvgan-benchmark"])
+                                 "matcha-infer", "matcha-benchmark", "bigvgan-infer", "bigvgan-benchmark",
+                                 "vits-infer", "vits-benchmark", "preprocess-asvspoof"])
     parser.add_argument("data", nargs="?", help="Path to dataset root")
     parser.add_argument("--logger", help="Logger to use. Default is tensorboard. "
                                          "To use wandb, type 'wandb:<project-name>:<experiment-name>[:<group-name>]'")
@@ -56,6 +57,25 @@ def parse_arguments():
     parser.add_argument("--bigvgan-speed-log", help="YAML path for BigVGAN speed records written after bigvgan-infer.")
     parser.add_argument("--bigvgan-record-devices", nargs="+", choices=["cpu", "cuda"], default=["cpu", "cuda"],
                         help="Devices to record for BigVGAN runs.")
+    parser.add_argument("--vits-python", help="Path to Python executable for the separate VITS/Coqui-TTS environment.")
+    parser.add_argument("--vits-model", default="tts_models/en/ljspeech/vits", help="Coqui-TTS VITS model name.")
+    parser.add_argument("--vits-text", help="Text to synthesize with VITS.")
+    parser.add_argument("--vits-file", help="Text file to synthesize with VITS.")
+    parser.add_argument("--vits-output-file", default="runs/vits/utterance_001.wav", help="Output WAV path for VITS synthesis.")
+    parser.add_argument("--vits-speaker", help="Speaker name/id for multispeaker VITS models.")
+    parser.add_argument("--vits-language", help="Language id for multilingual VITS models.")
+    parser.add_argument("--vits-speed-log", help="YAML path for VITS speed records.")
+    parser.add_argument("--vits-record-devices", nargs="+", choices=["cpu", "cuda"], default=["cpu", "cuda"],
+                        help="Devices to record for VITS runs.")
+    parser.add_argument("--protocol", help="Path to an ASVspoof protocol file.")
+    parser.add_argument("--preprocess-output", help="Output root for preprocessed ASVspoof spectrogram dataset.")
+    parser.add_argument("--preprocess-overwrite", action="store_true", help="Overwrite existing preprocessed spectrogram PNG files.")
+    parser.add_argument("--preprocess-sample-rate", type=int, default=16000, help="Target sample rate for ASVspoof preprocessing.")
+    parser.add_argument("--preprocess-n-fft", type=int, default=512, help="FFT size for ASVspoof spectrogram preprocessing.")
+    parser.add_argument("--preprocess-hop-length", type=int, default=160, help="Hop length for ASVspoof spectrogram preprocessing.")
+    parser.add_argument("--preprocess-win-length", type=int, default=400, help="Window length for ASVspoof spectrogram preprocessing.")
+    parser.add_argument("--preprocess-target-num-samples", type=int, default=64000, help="Pad or crop each ASVspoof waveform to this many samples.")
+    parser.add_argument("--preprocess-progress", type=int, default=250, help="Print ASVspoof preprocessing progress every N samples. Use 0 to disable.")
     if hasattr(parser, "parse_intermixed_args"):
         return parser.parse_intermixed_args()
     return parser.parse_args()
@@ -63,6 +83,7 @@ def parse_arguments():
 
 if __name__ == "__main__":
     args = parse_arguments()
+    from .commands.asvspoof import preprocess_asvspoof
     from .commands.basic import train, test
     from .commands.cval import cval
     from .commands.evaluate import evaluate
@@ -70,6 +91,7 @@ if __name__ == "__main__":
     from .commands.hifigan import hifigan_benchmark, hifigan_infer
     from .commands.matcha import matcha_benchmark, matcha_infer
     from .commands.trace import trace_embedder
+    from .commands.vits import vits_benchmark, vits_infer
 
     commands = {
         "train": train,
@@ -85,6 +107,9 @@ if __name__ == "__main__":
         "matcha-infer": matcha_infer,
         "matcha-benchmark": matcha_benchmark,
         "bigvgan-infer": bigvgan_infer,
-        "bigvgan-benchmark": bigvgan_benchmark
+        "bigvgan-benchmark": bigvgan_benchmark,
+        "vits-infer": vits_infer,
+        "vits-benchmark": vits_benchmark,
+        "preprocess-asvspoof": preprocess_asvspoof
     }
     commands[args.cmd](args)
