@@ -3,6 +3,7 @@ dataset_params:
   batch_size: 8
   num_workers: 0
   num_validation_folds: 2
+  imbalance_strategy: smote
   dataset_instance_params:
     representation: spectrogram
     sample_rate: 16000
@@ -21,4 +22,4 @@ criterion_params:
   xent_weight: 1.0
 
 trainer_params:
-  num_epochs: 15
+  num_epochs: 25

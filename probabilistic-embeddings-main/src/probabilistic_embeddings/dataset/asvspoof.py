@@ -3,6 +3,7 @@ from collections import OrderedDict
 from glob import glob
 
 import numpy as np
+import scipy.fftpack
 import scipy.signal
 import soundfile as sf
 import torch
@@ -87,8 +88,13 @@ class ASVSpoofDataset(Dataset):
         waveform = self._prepare_waveform(waveform, sample_rate)
         if self._config["representation"] == "waveform":
             return torch.from_numpy(waveform.astype(np.float32)), int(label)
-        image = self._waveform_to_image(waveform, self._config["sample_rate"])
+        image = self.waveform_to_image(waveform, self._config["sample_rate"])
         return image, int(label)
+
+    def waveform_to_image(self, waveform, sample_rate):
+        if self._config["representation"] == "forensic":
+            return self._waveform_to_forensic_image(waveform, sample_rate)
+        return self._waveform_to_spectrogram_image(waveform, sample_rate)
 
     def _find_protocol(self, root):
         candidates = sorted(glob(os.path.join(root, "*.txt")))
@@ -140,7 +146,7 @@ class ASVSpoofDataset(Dataset):
                 waveform = np.pad(waveform, (0, target_num_samples - len(waveform)))
         return waveform
 
-    def _waveform_to_image(self, waveform, sample_rate):
+    def _spectrogram_array(self, waveform, sample_rate):
         win_length = min(self._config["win_length"], len(waveform))
         if win_length <= 0:
             raise ValueError("Empty waveform encountered.")
@@ -154,10 +160,40 @@ class ASVSpoofDataset(Dataset):
             nfft=max(self._config["n_fft"], win_length),
             mode="magnitude"
         )
-        spectrogram = np.log1p(spectrogram)
-        spectrogram -= spectrogram.min()
-        max_value = spectrogram.max()
+        return spectrogram.astype(np.float32)
+
+    @staticmethod
+    def _normalize_image_channel(values):
+        values = values.astype(np.float32)
+        values -= values.min()
+        max_value = values.max()
         if max_value > 0:
-            spectrogram /= max_value
-        image = (spectrogram * 255).astype(np.uint8)
+            values /= max_value
+        return (values * 255).astype(np.uint8)
+
+    def _waveform_to_spectrogram_image(self, waveform, sample_rate):
+        spectrogram = np.log1p(self._spectrogram_array(waveform, sample_rate))
+        image = self._normalize_image_channel(spectrogram)
         return Image.fromarray(image).convert("RGB")
+
+    def _waveform_to_forensic_image(self, waveform, sample_rate):
+        """Build a 3-channel forensic image from complementary audio cues.
+
+        Channels:
+        1. Log magnitude spectrogram.
+        2. Cepstral-style coefficients from the log spectrum.
+        3. Spectral edge map, highlighting abrupt artifacts.
+        """
+        spectrogram = np.log1p(self._spectrogram_array(waveform, sample_rate))
+        cepstral = scipy.fftpack.dct(spectrogram, type=2, axis=0, norm="ortho")
+        cepstral = cepstral[:min(64, cepstral.shape[0])]
+        cepstral = scipy.signal.resample(cepstral, spectrogram.shape[0], axis=0)
+        grad_freq = np.gradient(spectrogram, axis=0)
+        grad_time = np.gradient(spectrogram, axis=1)
+        edges = np.sqrt(grad_freq ** 2 + grad_time ** 2)
+        image = np.stack([
+            self._normalize_image_channel(spectrogram),
+            self._normalize_image_channel(np.abs(cepstral)),
+            self._normalize_image_channel(edges)
+        ], axis=-1)
+        return Image.fromarray(image, mode="RGB")

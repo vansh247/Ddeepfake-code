@@ -32,6 +32,7 @@ from .transform import ImageTransform, ImageTestTransform, ImageAugmenter
 from .transform import TransformDataset, RepeatDataset
 from .transform import MergedDataset, PreloadDataset, SamplePairsDataset
 from .transform import split_classes, split_crossval_classes
+from .transform import SmoteDataset
 
 # Main class.
 from .collection import DatasetCollection

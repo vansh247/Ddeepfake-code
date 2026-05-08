@@ -16,8 +16,6 @@
   - General refactor and code improvements for improved readability.
   - Fully fused CUDA kernel of anti-alised activation (upsampling + activation + downsampling) with inference speed benchmark.
 
-- **Jul 2024 (v2.2):** The repository now includes an interactive local demo using gradio.
-
 - **Jul 2024 (v2.1):** BigVGAN is now integrated with 🤗 Hugging Face Hub with easy access to inference using pretrained checkpoints. We also provide an interactive demo on Hugging Face Spaces.
 
 - **Jul 2024 (v2):** We release BigVGAN-v2 along with pretrained checkpoints. Below are the highlights:
@@ -77,15 +75,6 @@ wav_gen_float = wav_gen.squeeze(0).cpu() # wav_gen is FloatTensor with shape [1,
 
 # you can convert the generated waveform to 16 bit linear PCM
 wav_gen_int16 = (wav_gen_float * 32767.0).numpy().astype('int16') # wav_gen is now np.ndarray with shape [1, T_time] and int16 dtype
-```
-
-## Local gradio demo <a href='https://github.com/gradio-app/gradio'><img src='https://img.shields.io/github/stars/gradio-app/gradio'></a>
-
-You can run a local gradio demo using below command:
-
-```python
-pip install -r demo/requirements.txt
-python demo/app.py
 ```
 
 ## Training

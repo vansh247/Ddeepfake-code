@@ -1,60 +1,115 @@
-ASVSPOOF 1000-SAMPLE TRAINING COMMANDS
-======================================
+ASVSPOOF COMMANDS
+=================
 
 PROJECT ROOT
-cd E:\RESEARCH\probabilistic-embeddings-main\probabilistic-embeddings-main
+------------
+cd "E:\RESEARCH\probabilistic-embeddings-main\probabilistic-embeddings-main"
 
-
-USE GPU 0
+OPTIONAL: USE GPU 0
+-------------------
 $env:CUDA_VISIBLE_DEVICES="0"
 
+QUICK START: 100-SAMPLE TRAINING
+--------------------------------
+1. Create subset
+.\scripts\data\make-asvspoof-subset.ps1 -SourceRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train" -ProtocolPath "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_cm_protocols\ASVspoof2019.LA.cm.train.trn.txt" -DestinationRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset100" -Count 100 -Seed 42
 
-CREATE 1000-SAMPLE SUBSET
+2. Preprocess subset
+.\run.ps1 preprocess-asvspoof --protocol "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset100\ASVspoof2019.LA.cm.train.trn.txt" --preprocess-output "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset100_preprocessed" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset100"
+
+3. Train on preprocessed subset
+.\run.ps1 train --config "configs\asvspoof-train.yaml" --train-root "runs\asvspoof-subset100-25epochs" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset100_preprocessed"
+
+4. Optional: train on raw subset instead
+.\run.ps1 train --config "configs\asvspoof-train.yaml" --train-root "runs\asvspoof-subset100-raw-25epochs" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset100"
+
+QUICK START: 1000-SAMPLE TRAINING
+---------------------------------
+1. Create subset
 .\scripts\data\make-asvspoof-subset.ps1 -SourceRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train" -ProtocolPath "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_cm_protocols\ASVspoof2019.LA.cm.train.trn.txt" -DestinationRoot "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000" -Count 1000 -Seed 42
 
-
-PREPROCESS 1000-SAMPLE SUBSET
+2. Preprocess subset
 .\run.ps1 preprocess-asvspoof --protocol "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000\ASVspoof2019.LA.cm.train.trn.txt" --preprocess-output "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000_preprocessed" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000"
 
+3. Train on preprocessed subset
+.\run.ps1 train --config "configs\asvspoof-train.yaml" --train-root "runs\asvspoof-subset1000-25epochs" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000_preprocessed"
 
-PREPROCESS AGAIN AND OVERWRITE EXISTING FILES
+PREPROCESSING VARIANTS
+----------------------
+Forensic preprocessing for 100-sample subset
+.\run.ps1 preprocess-asvspoof --protocol "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset100\ASVspoof2019.LA.cm.train.trn.txt" --preprocess-representation forensic --preprocess-output "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset100_forensic_preprocessed" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset100"
+
+Forensic preprocessing for 1000-sample subset
+.\run.ps1 preprocess-asvspoof --protocol "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000\ASVspoof2019.LA.cm.train.trn.txt" --preprocess-representation forensic --preprocess-output "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000_forensic_preprocessed" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000"
+
+Overwrite existing preprocessed files
 .\run.ps1 preprocess-asvspoof --protocol "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000\ASVspoof2019.LA.cm.train.trn.txt" --preprocess-output "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000_preprocessed" --preprocess-overwrite "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000"
 
+EVALUATION
+----------
+Set checkpoint
+$checkpoint="runs\asvspoof-subset1000-25epochs\checkpoints\best.pth"
 
-TRAIN ON PREPROCESSED 1000-SAMPLE SUBSET
-.\run.ps1 train --config "configs\asvspoof-train.yaml" --train-root "runs" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000_preprocessed"
-
-
-TRAIN ON RAW 1000-SAMPLE SUBSET
-.\run.ps1 train --config "configs\asvspoof-train.yaml" --train-root "runs" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000"
-
-
-ATTACK / EVALUATE TRAINED MODEL ON 1000-SAMPLE SUBSET
-Set checkpoint path:
-$checkpoint="runs\checkpoints\last.pth"
-
-Attack/evaluate on the preprocessed 1000-sample subset:
+Evaluate preprocessed 1000-sample subset
 .\run.ps1 test --config "configs\asvspoof-train.yaml" --checkpoint $checkpoint "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000_preprocessed"
 
-Attack/evaluate on the raw 1000-sample subset:
+Evaluate raw 1000-sample subset
 .\run.ps1 test --config "configs\asvspoof-train.yaml" --checkpoint $checkpoint "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000"
 
+ROBUSTNESS EVALUATION
+---------------------
+Smoke-test checkpoint
+$checkpoint="runs\asvspoof-smoke20-run2\checkpoints\best.pth"
 
-CHECK OUTPUTS
+Run robustness on 20-file smoke test
+.\run.ps1 robustness-asvspoof --config "configs\asvspoof-smoke20.yaml" --checkpoint $checkpoint --robustness-output "runs\asvspoof-smoke20-run2\robustness-test.yaml" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_smoke20\test"
+
+Run robustness on raw 1000-sample subset
+.\run.ps1 robustness-asvspoof --config "configs\asvspoof-train.yaml" --checkpoint $checkpoint --robustness-output "runs\asvspoof-robustness.yaml" "E:\RESEARCH\ASVSPOOF2019\LA\ASVspoof2019_LA_train_subset1000"
+
+USEFUL OUTPUTS
+--------------
+List runs
 Get-ChildItem .\runs
+
+List checkpoints
 Get-ChildItem .\runs -Recurse -Filter *.pth
+
+List yaml reports
 Get-ChildItem .\runs -Recurse -Filter *.yaml
 
-
-STOP TRAINING
-Ctrl + C
-
-Find Python processes:
+PROCESS CONTROL
+---------------
+Find Python processes
 Get-Process python*
 
-Stop all Python processes:
+Stop all Python processes
 Stop-Process -Name python
 
+COMMON ERROR
+------------
+Wrong
+E:\RESEARCH\probabilistic-embeddings-main\probabilistic-embeddings-main
 
-CONFIG FILE
+Correct
+cd "E:\RESEARCH\probabilistic-embeddings-main\probabilistic-embeddings-main"
+
+CONFIGS
+-------
+Baseline
 configs\asvspoof-train.yaml
+
+ResNet34 attention
+configs\asvspoof-resnet34-attention.yaml
+
+ResNet50 attention
+configs\asvspoof-resnet50-attention.yaml
+
+EfficientNetV2-S
+configs\asvspoof-efficientnet-v2-s.yaml
+
+Forensic ResNet18 attention
+configs\asvspoof-forensic-resnet18-attention.yaml
+
+Forensic ResNet34 attention
+configs\asvspoof-forensic-resnet34-attention.yaml

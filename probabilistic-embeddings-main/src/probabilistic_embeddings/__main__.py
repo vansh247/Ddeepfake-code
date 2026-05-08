@@ -7,7 +7,8 @@ def parse_arguments():
                         choices=["train", "test", "cval", "evaluate", "evaluate-cval", "hopt", "hopt-cval",
                                  "trace-embedder", "hifigan-infer", "hifigan-benchmark",
                                  "matcha-infer", "matcha-benchmark", "bigvgan-infer", "bigvgan-benchmark",
-                                 "vits-infer", "vits-benchmark", "preprocess-asvspoof"])
+                                 "vits-infer", "vits-benchmark", "preprocess-asvspoof",
+                                 "robustness-asvspoof"])
     parser.add_argument("data", nargs="?", help="Path to dataset root")
     parser.add_argument("--logger", help="Logger to use. Default is tensorboard. "
                                          "To use wandb, type 'wandb:<project-name>:<experiment-name>[:<group-name>]'")
@@ -74,8 +75,11 @@ def parse_arguments():
     parser.add_argument("--preprocess-n-fft", type=int, default=512, help="FFT size for ASVspoof spectrogram preprocessing.")
     parser.add_argument("--preprocess-hop-length", type=int, default=160, help="Hop length for ASVspoof spectrogram preprocessing.")
     parser.add_argument("--preprocess-win-length", type=int, default=400, help="Window length for ASVspoof spectrogram preprocessing.")
+    parser.add_argument("--preprocess-representation", default="spectrogram", choices=["spectrogram", "forensic"],
+                        help="ASVspoof image representation to save during preprocessing.")
     parser.add_argument("--preprocess-target-num-samples", type=int, default=64000, help="Pad or crop each ASVspoof waveform to this many samples.")
     parser.add_argument("--preprocess-progress", type=int, default=250, help="Print ASVspoof preprocessing progress every N samples. Use 0 to disable.")
+    parser.add_argument("--robustness-output", help="YAML path for ASVspoof robustness metrics.")
     if hasattr(parser, "parse_intermixed_args"):
         return parser.parse_intermixed_args()
     return parser.parse_args()
@@ -87,6 +91,7 @@ if __name__ == "__main__":
     from .commands.basic import train, test
     from .commands.cval import cval
     from .commands.evaluate import evaluate
+    from .commands.robustness import robustness_asvspoof
     from .commands.bigvgan import bigvgan_benchmark, bigvgan_infer
     from .commands.hifigan import hifigan_benchmark, hifigan_infer
     from .commands.matcha import matcha_benchmark, matcha_infer
@@ -110,6 +115,7 @@ if __name__ == "__main__":
         "bigvgan-benchmark": bigvgan_benchmark,
         "vits-infer": vits_infer,
         "vits-benchmark": vits_benchmark,
-        "preprocess-asvspoof": preprocess_asvspoof
+        "preprocess-asvspoof": preprocess_asvspoof,
+        "robustness-asvspoof": robustness_asvspoof
     }
     commands[args.cmd](args)

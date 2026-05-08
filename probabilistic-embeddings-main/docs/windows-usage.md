@@ -1,4 +1,4 @@
-# Running
+# Windows Usage
 
 Run commands from the repository root:
 
@@ -123,7 +123,7 @@ Run BigVGAN benchmark only and save a YAML report:
 
 ## ASVspoof
 
-The repo now includes an `ASVSpoofDataset` that converts `.flac` clips into spectrogram RGB images on load.
+The repo includes an `ASVSpoofDataset` that converts `.flac` clips into spectrogram RGB images on load.
 
 The dataset name for the evaluation folder you shared is:
 
@@ -158,7 +158,7 @@ You can pass the preprocessed root to the normal training command.
 
 ## HiFi-GAN
 
-The repo now vendors the upstream HiFi-GAN implementation under `src/probabilistic_embeddings/third_party/hifi_gan_upstream`.
+The repo vendors the upstream HiFi-GAN implementation under `src/probabilistic_embeddings/third_party/hifi_gan_upstream`.
 
 Use `hifigan-infer` to synthesize audio from:
 
@@ -174,7 +174,7 @@ Use `hifigan-benchmark` to record:
 
 ## Matcha-TTS
 
-The repo now vendors Matcha-TTS under `src/probabilistic_embeddings/third_party/matcha_tts_upstream`.
+The repo vendors Matcha-TTS under `src/probabilistic_embeddings/third_party/matcha_tts_upstream`.
 
 Because Matcha-TTS depends on a newer speech stack than the main classifier environment, it should run from a separate Python environment such as `.venv_matcha`.
 
@@ -209,7 +209,7 @@ Use `scripts\setup-vits-env.ps1` to create `.venv_vits` and install Coqui-TTS.
 
 ## BigVGAN
 
-The repo now vendors BigVGAN under `src/probabilistic_embeddings/third_party/bigvgan_upstream`.
+The repo vendors BigVGAN under `src/probabilistic_embeddings/third_party/bigvgan_upstream`.
 
 `bigvgan-infer`:
 

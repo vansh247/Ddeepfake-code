@@ -1,0 +1,24 @@
+dataset_params:
+  name: asvspoof2021-df-eval
+  batch_size: 8
+  num_workers: 0
+  num_validation_folds: 2
+  dataset_instance_params:
+    representation: forensic
+    sample_rate: 16000
+    target_num_samples: 64000
+
+model_params:
+  embedder_params:
+    pretrained: false
+    model_type: resnet18_attention
+  distribution_type: dirac
+  distribution_params:
+    dim: 128
+  classifier_type: linear
+
+criterion_params:
+  xent_weight: 1.0
+
+trainer_params:
+  num_epochs: 15

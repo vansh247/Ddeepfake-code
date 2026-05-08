@@ -19,7 +19,7 @@ def preprocess_asvspoof(args):
         "hop_length": args.preprocess_hop_length,
         "win_length": args.preprocess_win_length,
         "target_num_samples": args.preprocess_target_num_samples,
-        "representation": "spectrogram",
+        "representation": args.preprocess_representation,
     }
     dataset = ASVSpoofDataset(args.data, protocol=args.protocol, config=config)
 

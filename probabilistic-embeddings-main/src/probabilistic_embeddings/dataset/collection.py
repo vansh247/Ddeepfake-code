@@ -35,6 +35,7 @@ from .sampler import ShuffledClassBalancedBatchSampler, SameClassMixupCollator
 from .transform import ImageTransform, ImageTestTransform, ImageAugmenter
 from .transform import TransformDataset, RepeatDataset, PreloadDataset, SamplePairsDataset
 from .transform import LossyDataset, MergedDataset, ClassMergedDataset
+from .transform import SmoteDataset
 from .transform import split_crossval_classes, split_crossval_elements
 
 
@@ -46,6 +47,11 @@ def discard_key(mapping, key):
 
 class DatasetCollection:
     """Dataset selector and constructor."""
+
+    IMBALANCE_HANDLERS = {
+        None,
+        "smote"
+    }
 
     @staticmethod
     def _require_mxnet():
@@ -131,6 +137,7 @@ class DatasetCollection:
                            transform_params=None, transform_test_params=None, augmenter_params=None,
                            dataset_instance_params=None,
                            mixup_type=None,
+                           imbalance_strategy=None,
                            batch_size=256, samples_per_class=4, uniform_sampling=False,
                            num_workers=8, num_valid_workers=None, persistent_workers=False,
                            shuffle_train=True, train_repeat=1, preload=False,
@@ -147,6 +154,7 @@ class DatasetCollection:
             transform_test_params: Parameters of :class:`ImageTestTransform` used during testing.
             augmenter_params: Parameters of :class:`ImageAugmenter` used during training.
             mixup_type: Type of mixup strategy for classification datasets. (None or "same_class").
+            imbalance_strategy: Optional training imbalance strategy. Supported: None, "smote".
             batch_size: Batch size.
             samples_per_class: If not None, sample classes uniformly with the given number of samples per class.
             uniform_sampling: If true and samples_per_class is not None, classes are sampled uniformly for each batch.
@@ -173,6 +181,7 @@ class DatasetCollection:
             ("augmenter_params", augmenter_params),
             ("dataset_instance_params", dataset_instance_params),
             ("mixup_type", mixup_type),
+            ("imbalance_strategy", imbalance_strategy),
             ("batch_size", batch_size),
             ("samples_per_class", samples_per_class),
             ("uniform_sampling", uniform_sampling),
@@ -194,6 +203,8 @@ class DatasetCollection:
         self._config = prepare_config(self, config)
         if self._config["name"] is None:
             raise ConfigError("Dataset type must be provided")
+        if self._config["imbalance_strategy"] not in self.IMBALANCE_HANDLERS:
+            raise ConfigError("Unknown imbalance strategy: {}.".format(self._config["imbalance_strategy"]))
 
         self._data_root = data_root
         self._image_transform = ImageTransform(config=self._config["transform_params"])
@@ -256,6 +267,8 @@ class DatasetCollection:
                     dataset = PreloadDataset(dataset, image_size=int(self.image_size * 1.5),
                                              num_workers=self._config["num_workers"])
                 dataset = TransformDataset(dataset, transform)
+                if self._config["imbalance_strategy"] == "smote":
+                    dataset = SmoteDataset(dataset)
             dataset = RepeatDataset(dataset, self._config["train_repeat"])
         return dataset
 

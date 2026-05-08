@@ -3,10 +3,20 @@
 .vscode/
 __pycache__/
 *.py[cod]
+*.tmp
+*.log
+*~
+**/tempCodeRunnerFile.py
 
 probabilistic-embeddings-main/.pytest_cache/
 probabilistic-embeddings-main/.venv311/
 probabilistic-embeddings-main/.venv38/
 probabilistic-embeddings-main/.venv_matcha/
+probabilistic-embeddings-main/.venv*/
 probabilistic-embeddings-main/runs/
 probabilistic-embeddings-main/tmp_wheels/
+probabilistic-embeddings-main/ASVSPOOF_COMMANDS.doc
+probabilistic-embeddings-main/ASVSPOOF_COMMANDS.rtf
+probabilistic-embeddings-main/REPO_SOURCE_DUMP.doc
+probabilistic-embeddings-main/REPO_SOURCE_DUMP.rtf
+probabilistic-embeddings-main/~$*.doc

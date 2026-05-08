@@ -1,6 +1,6 @@
 param(
     [Parameter(Position = 0, Mandatory = $true)]
-    [ValidateSet("tests", "train", "test", "cval", "evaluate", "evaluate-cval", "hopt", "hopt-cval", "trace-embedder", "hifigan-infer", "hifigan-benchmark", "matcha-infer", "matcha-benchmark", "bigvgan-infer", "bigvgan-benchmark", "vits-infer", "vits-benchmark", "preprocess-asvspoof")]
+    [ValidateSet("tests", "train", "test", "cval", "evaluate", "evaluate-cval", "hopt", "hopt-cval", "trace-embedder", "hifigan-infer", "hifigan-benchmark", "matcha-infer", "matcha-benchmark", "bigvgan-infer", "bigvgan-benchmark", "vits-infer", "vits-benchmark", "preprocess-asvspoof", "robustness-asvspoof")]
     [string]$Command,
 
     [Parameter(ValueFromRemainingArguments = $true)]

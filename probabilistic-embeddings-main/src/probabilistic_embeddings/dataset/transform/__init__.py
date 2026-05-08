@@ -6,3 +6,4 @@ from .pairs import SamplePairsDataset
 from .preload import PreloadDataset
 from .split import split_classes, split_crossval_classes, split_crossval_elements
 from .rotation import RandomRotation
+from .smote import SmoteDataset
