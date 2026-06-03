@@ -5,6 +5,7 @@ This repository is a working research fork of `probabilistic-embeddings` with:
 - the original probabilistic metric learning codebase,
 - local Windows-friendly run helpers,
 - ASVspoof preprocessing and training workflows,
+- a dedicated deepfake-detection architecture scaffold,
 - robustness evaluation utilities,
 - additional experiment configs and notes for day-to-day research use.
 
@@ -30,6 +31,7 @@ The core library implements probabilistic and deterministic metric learning mode
 ## Repository Layout
 
 - `src/probabilistic_embeddings/`: main library code.
+- `src/probabilistic_embeddings/deepfake_detection/`: deepfake-detection system scaffold organized by workflow responsibility.
 - `configs/`: training and evaluation configs.
 - `scripts/`: helper scripts for subsets, preprocessing, prediction, performance, and config generation.
 - `docs/`: workflow notes and local project documentation.
@@ -83,6 +85,7 @@ Best starting points:
 - `ASVSPOOF_COMMANDS.txt`
 - `docs/asvspoof-workflow.md`
 - `docs/asvspoof-modeling.md`
+- `docs/deepfake-detection-architecture.md`
 
 ## Main Commands
 
@@ -117,6 +120,7 @@ The local docs are organized by purpose:
 - `docs/windows-usage.md`: Windows environment and command usage.
 - `docs/asvspoof-workflow.md`: end-to-end ASVspoof commands.
 - `docs/asvspoof-modeling.md`: ASVspoof modeling notes and robustness context.
+- `docs/deepfake-detection-architecture.md`: repo-level deepfake detection workflow and package layout.
 - `docs/modeling-overview.md`: broader modeling overview.
 - `docs/architecture-change-log.md`: local fork-specific changes.
 

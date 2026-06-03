@@ -5,6 +5,7 @@ from datetime import datetime
 from pathlib import Path
 
 from ..dataset import ASVSpoofDataset
+from .asvspoof_workflow import resolve_preprocessing_config
 
 
 def preprocess_asvspoof(args):
@@ -13,14 +14,7 @@ def preprocess_asvspoof(args):
     if not args.preprocess_output:
         raise RuntimeError("Need --preprocess-output.")
 
-    config = {
-        "sample_rate": args.preprocess_sample_rate,
-        "n_fft": args.preprocess_n_fft,
-        "hop_length": args.preprocess_hop_length,
-        "win_length": args.preprocess_win_length,
-        "target_num_samples": args.preprocess_target_num_samples,
-        "representation": args.preprocess_representation,
-    }
+    config = resolve_preprocessing_config(args)
     dataset = ASVSpoofDataset(args.data, protocol=args.protocol, config=config)
 
     output_root = Path(args.preprocess_output)

@@ -29,14 +29,16 @@ class ASVSpoofDataset(Dataset):
 
     @staticmethod
     def get_default_config(sample_rate=16000, n_fft=512, hop_length=160, win_length=400,
-                           representation="spectrogram", target_num_samples=64000):
+                           representation="spectrogram", target_num_samples=64000,
+                           crop_strategy="energy_center"):
         return OrderedDict([
             ("sample_rate", sample_rate),
             ("n_fft", n_fft),
             ("hop_length", hop_length),
             ("win_length", win_length),
             ("representation", representation),
-            ("target_num_samples", target_num_samples)
+            ("target_num_samples", target_num_samples),
+            ("crop_strategy", crop_strategy)
         ])
 
     def __init__(self, root, *, protocol=None, config=None):
@@ -66,7 +68,10 @@ class ASVSpoofDataset(Dataset):
 
     @property
     def openset(self):
-        return True
+        # ASVspoof bonafide-vs-spoof is a closed-set classification task.
+        # Returning False makes the runner report classifier accuracy metrics
+        # instead of nearest-neighbour retrieval metrics during evaluation.
+        return False
 
     @property
     def labels(self):
@@ -141,10 +146,24 @@ class ASVSpoofDataset(Dataset):
         target_num_samples = self._config["target_num_samples"]
         if target_num_samples is not None:
             if len(waveform) > target_num_samples:
-                waveform = waveform[:target_num_samples]
+                start = self._select_crop_start(waveform, target_num_samples)
+                waveform = waveform[start:start + target_num_samples]
             elif len(waveform) < target_num_samples:
                 waveform = np.pad(waveform, (0, target_num_samples - len(waveform)))
         return waveform
+
+    def _select_crop_start(self, waveform, target_num_samples):
+        if self._config.get("crop_strategy", "energy_center") != "energy_center":
+            return 0
+        if len(waveform) <= target_num_samples:
+            return 0
+
+        energy = np.square(waveform.astype(np.float32))
+        window = np.ones(target_num_samples, dtype=np.float32)
+        summed_energy = np.convolve(energy, window, mode="valid")
+        if len(summed_energy) == 0:
+            return 0
+        return int(np.argmax(summed_energy))
 
     def _spectrogram_array(self, waveform, sample_rate):
         win_length = min(self._config["win_length"], len(waveform))

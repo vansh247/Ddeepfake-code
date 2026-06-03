@@ -8,6 +8,17 @@ dataset_params:
     sample_rate: 16000
     target_num_samples: 64000
 
+asvspoof_workflow:
+  preprocessing:
+    sample_rate: 16000
+    n_fft: 512
+    hop_length: 160
+    win_length: 400
+    target_num_samples: 64000
+    representation: forensic
+  evaluation:
+    decision_threshold: 0.5
+
 model_params:
   embedder_params:
     pretrained: false

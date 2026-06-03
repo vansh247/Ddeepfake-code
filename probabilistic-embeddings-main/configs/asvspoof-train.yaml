@@ -1,18 +1,45 @@
 dataset_params:
   name: asvspoof2021-df-eval
-  batch_size: 8
-  num_workers: 0
+  batch_size: 16
+  num_workers: 2
   num_validation_folds: 2
   imbalance_strategy: smote
+  samples_per_class: null
+  transform_params:
+    image_size: 224
+    center_crop: false
+  augmenter_params:
+    random_crop_scale: [0.9, 1.0]
+    random_crop_ratio: [0.95, 1.05]
+    random_flip_probability: 0.0
+    brightness_range: 0.1
+    contrast_range: 0.1
+    saturation_range: 0.0
+    translate_ratios: [0.0, 0.03]
   dataset_instance_params:
     representation: spectrogram
     sample_rate: 16000
     target_num_samples: 64000
+    crop_strategy: head
+
+asvspoof_workflow:
+  preprocessing:
+    sample_rate: 16000
+    n_fft: 512
+    hop_length: 160
+    win_length: 400
+    target_num_samples: 64000
+    representation: spectrogram
+    crop_strategy: head
+  evaluation:
+    decision_threshold: 0.5
 
 model_params:
   embedder_params:
-    pretrained: false
-    model_type: resnet18_attention
+    pretrained: true
+    model_type: resnet34_attention
+    dropout: 0.2
+    freeze_bn: true
   distribution_type: dirac
   distribution_params:
     dim: 128
@@ -20,6 +47,24 @@ model_params:
 
 criterion_params:
   xent_weight: 1.0
+  xent_smoothing: 0.05
+
+metrics_params:
+  train_classification_metrics:
+    - accuracy
+  test_classification_metrics:
+    - accuracy
 
 trainer_params:
-  num_epochs: 25
+  num_epochs: 30
+  optimizer_type: adamw
+  optimizer_params:
+    lr: 0.0002
+    weight_decay: 0.0001
+  classifier_optimizer_params:
+    lr: 0.0006
+    weight_decay: 0.0001
+  scheduler_type: multistep
+  scheduler_params:
+    milestones: [12, 20, 26]
+    gamma: 0.3

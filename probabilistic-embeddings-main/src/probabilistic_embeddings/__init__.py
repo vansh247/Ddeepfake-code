@@ -5,6 +5,7 @@ __all__ = [
     "commands",
     "criterion",
     "dataset",
+    "deepfake_detection",
     "layers",
     "metrics",
     "model",

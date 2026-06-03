@@ -1,0 +1,70 @@
+dataset_params:
+  name: asvspoof2021-df-eval
+  batch_size: 16
+  num_workers: 2
+  num_validation_folds: 2
+  imbalance_strategy: smote
+  samples_per_class: 8
+  transform_params:
+    image_size: 256
+    center_crop: false
+  augmenter_params:
+    random_crop_scale: [0.85, 1.0]
+    random_crop_ratio: [0.9, 1.1]
+    random_flip_probability: 0.0
+    brightness_range: 0.12
+    contrast_range: 0.12
+    saturation_range: 0.0
+    translate_ratios: [0.0, 0.04]
+  dataset_instance_params:
+    representation: forensic
+    sample_rate: 16000
+    target_num_samples: 96000
+    crop_strategy: energy_center
+
+asvspoof_workflow:
+  preprocessing:
+    sample_rate: 16000
+    n_fft: 1024
+    hop_length: 160
+    win_length: 400
+    target_num_samples: 96000
+    representation: forensic
+    crop_strategy: energy_center
+  evaluation:
+    decision_threshold: 0.42
+
+model_params:
+  embedder_params:
+    pretrained: true
+    model_type: resnet50_attention
+    dropout: 0.3
+    freeze_bn: true
+  distribution_type: dirac
+  distribution_params:
+    dim: 128
+  classifier_type: linear
+
+criterion_params:
+  xent_weight: 1.0
+  xent_smoothing: 0.02
+
+metrics_params:
+  train_classification_metrics:
+    - accuracy
+  test_classification_metrics:
+    - accuracy
+
+trainer_params:
+  num_epochs: 80
+  optimizer_type: adamw
+  optimizer_params:
+    lr: 0.0002
+    weight_decay: 0.0001
+  classifier_optimizer_params:
+    lr: 0.0006
+    weight_decay: 0.0001
+  scheduler_type: multistep
+  scheduler_params:
+    milestones: [28, 48, 64, 72]
+    gamma: 0.4

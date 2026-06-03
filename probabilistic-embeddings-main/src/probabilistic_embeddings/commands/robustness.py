@@ -14,6 +14,7 @@ from torchvision import transforms
 from ..dataset import ASVSpoofDataset, ImageTestTransform, ImageTransform
 from ..io import read_yaml, write_yaml
 from ..model import Model
+from .asvspoof_workflow import resolve_decision_threshold, resolve_preprocessing_config
 
 
 def _safe_float(value):
@@ -242,7 +243,10 @@ def _predict_batch(model, images, labels, y_true, y_pred, y_prob, device):
     y_prob.extend(probabilities[:, 1].tolist())
 
 
-def _classification_metrics(y_true, y_pred, y_prob):
+def _classification_metrics(y_true, y_pred, y_prob, decision_threshold=0.5):
+    del y_pred
+    decision_threshold = float(decision_threshold)
+    y_pred = (y_prob >= decision_threshold).astype(int)
     threshold_opt, best_f1_opt = _optimal_f1_threshold(y_true, y_prob)
     y_pred_opt = (y_prob >= threshold_opt).astype(int)
     probabilities = np.stack([1.0 - y_prob, y_prob], axis=1)
@@ -270,6 +274,7 @@ def _classification_metrics(y_true, y_pred, y_prob):
         ("accuracy_ci_95", _accuracy_wilson_ci(y_true, y_pred)),
         ("f1_ci_95_bootstrap", _bootstrap_ci(y_true, y_pred, lambda yt, yp: f1_score(yt, yp, zero_division=0))),
         ("threshold_default", 0.5),
+        ("threshold_used", decision_threshold),
         ("threshold_optimal_f1", threshold_opt),
         ("f1_at_optimal_threshold", best_f1_opt),
         ("f1_optimal_threshold_ci_95_bootstrap",
@@ -292,15 +297,16 @@ def robustness_asvspoof(args):
         raise RuntimeError("Need --checkpoint.")
 
     config = read_yaml(args.config)
-    dataset_config = config.get("dataset_params", {})
-    dataset = ASVSpoofDataset(args.data, config=dataset_config.get("dataset_instance_params"))
+    preprocessing_config = resolve_preprocessing_config(args)
+    decision_threshold = resolve_decision_threshold(args)
+    dataset = ASVSpoofDataset(args.data, config=preprocessing_config)
     device = torch.device("cuda" if args.device in ("auto", "cuda") and torch.cuda.is_available() else "cpu")
     batch_size = max(1, int(args.batch_size))
     image_transform = _make_transform(config)
     model = _load_model(config, args.checkpoint, dataset.num_classes, dataset.priors, device)
 
     clean_true, clean_pred, clean_prob = _predict_dataset(model, dataset, image_transform, None, device, batch_size)
-    clean_metrics = _classification_metrics(clean_true, clean_pred, clean_prob)
+    clean_metrics = _classification_metrics(clean_true, clean_pred, clean_prob, decision_threshold=decision_threshold)
     clean_f1 = clean_metrics["f1"]
 
     report = OrderedDict([
@@ -308,6 +314,8 @@ def robustness_asvspoof(args):
         ("checkpoint", os.path.abspath(args.checkpoint)),
         ("num_samples", int(len(dataset))),
         ("device", str(device)),
+        ("decision_threshold", _safe_float(decision_threshold)),
+        ("preprocessing", OrderedDict(preprocessing_config)),
         ("clean", clean_metrics),
         ("attacks", OrderedDict()),
     ])
@@ -316,7 +324,7 @@ def robustness_asvspoof(args):
     print("------------------------  ---------    -----------     ----")
     for attack_key, (display_name, attack_fn) in ATTACKS.items():
         y_true, y_pred, y_prob = _predict_dataset(model, dataset, image_transform, attack_fn, device, batch_size)
-        metrics = _classification_metrics(y_true, y_pred, y_prob)
+        metrics = _classification_metrics(y_true, y_pred, y_prob, decision_threshold=decision_threshold)
         attacked_f1 = metrics["f1"]
         drop = clean_f1 - attacked_f1
         report["attacks"][attack_key] = OrderedDict([
